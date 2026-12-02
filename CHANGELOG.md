@@ -17,8 +17,8 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Spec: `spec/spec-003-data-portability-and-e2e.md`; additive JSON import with
   per-row validation and localized result counts.
 - Configurable week start (Monday or Sunday) in Settings.
-- Empty-day calendar shortcut: selecting a day without an entry opens a prefilled
-  create route for that date, with a disabled state for future days.
+- Empty-day calendar shortcut: selecting a non-future day without an entry opens a
+  prefilled create route for that date.
 - Typed translation keys derived from the English dictionary.
 - Accessible labels, roles and states for the FAB, slider, textarea, calendar and
   header links.

@@ -12,7 +12,7 @@ AsyncStorage and are never sent to a server.
 - **Daily check-in** — rate the day from 1 to 10 and add optional details.
 - **One entry per day** — enforced in the UI and again at the storage boundary.
 - **Calendar history** — month view with per-day ratings, entry details and edit/delete.
-- **Empty-day shortcut** — selecting a day without an entry offers a direct "Add entry" action for that date.
+- **Empty-day shortcut** — selecting a non-future day without an entry offers a direct "Add entry" action for that date.
 - **Averages** — independent year, month and week averages that survive month/year boundaries.
 - **Edit safely** — the form waits for the entry to load and never falls back to "create".
 - **Visible failures** — loading, saving, deleting, exporting and corrupted-record states are surfaced.

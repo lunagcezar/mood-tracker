@@ -1,7 +1,10 @@
 import type { LucideIcon, LucideProps } from 'lucide-react-native';
 import { cssInterop } from 'nativewind';
+import { useContext } from 'react';
 
 import { cn } from '@/lib/utils';
+
+import { TextClassContext } from './text';
 
 type IconProps = LucideProps & {
   as: LucideIcon;
@@ -42,10 +45,14 @@ cssInterop(IconImpl, {
  * @param {...LucideProps} ...props - Additional Lucide icon props passed to the "as" icon.
  */
 function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) {
+  // Inherit `Button`/`Card` text color so icons never disappear against the
+  // surface color. Explicit classes on the icon still win.
+  const textClass = useContext(TextClassContext);
+
   return (
     <IconImpl
       as={IconComponent}
-      className={cn('text-foreground', className)}
+      className={cn('text-foreground', textClass, className)}
       size={size}
       {...props}
     />

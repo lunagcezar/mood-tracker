@@ -51,15 +51,15 @@ notes app, while keeping the history trustworthy and portable.
 
 ### Settings
 
-| ID     | Requirement                                                                            |
-| ------ | -------------------------------------------------------------------------------------- |
-| FR-018 | The user can choose light, dark or system theme.                                       |
-| FR-019 | The user can choose English, Portuguese (Brazil) or system language.                   |
-| FR-020 | Settings survive restarts and are validated on read.                                   |
-| FR-021 | Settings are not editable before hydration finishes.                                   |
-| FR-024 | The user can choose Monday or Sunday as the first day of the week.                     |
-| FR-025 | Selecting an empty calendar day offers an "Add entry" action prefilled with that date. |
-| FR-026 | Future empty days show the action disabled and explain why.                            |
+| ID     | Requirement                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------- |
+| FR-018 | The user can choose light, dark or system theme.                                                  |
+| FR-019 | The user can choose English, Portuguese (Brazil) or system language.                              |
+| FR-020 | Settings survive restarts and are validated on read.                                              |
+| FR-021 | Settings are not editable before hydration finishes.                                              |
+| FR-024 | The user can choose Monday or Sunday as the first day of the week.                                |
+| FR-025 | Selecting an empty non-future calendar day offers an "Add entry" action prefilled with that date. |
+| FR-026 | Future empty days do not show the empty-day action.                                               |
 
 ## 4. Non-functional requirements
 

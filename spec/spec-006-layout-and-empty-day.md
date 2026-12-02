@@ -49,8 +49,7 @@ entry. This spec fixes the shared screen shell and adds a reusable empty-day car
   **Add entry** action.
 - **REQ-004**: The action opens `/create?date=YYYY-MM-DD` and the form starts on
   that date.
-- **REQ-005**: Future empty days show the action disabled and the future-date
-  explanation.
+- **REQ-005**: Future empty days do not show the empty-day card or action.
 - **REQ-006**: The empty-day UI is a reusable `MoodEmptyDayCard`, not inline markup.
 - **REQ-007**: Layout and shortcut are covered by Playwright.
 
@@ -62,8 +61,8 @@ entry. This spec fixes the shared screen shell and adds a reusable empty-day car
   then "No entry for this day" and "Add entry" are visible.
 - **AC-003**: Given the empty-day CTA, when clicked, then the URL contains
   `/create?date=<selected date>` and the editor is visible.
-- **AC-004**: Given a future selected day, when it is empty, then "Add entry" is
-  disabled and the future-date message is shown.
+- **AC-004**: Given a future selected day, when it is empty, then no "Add entry"
+  shortcut is shown.
 - **AC-005**: Given `pnpm test:e2e`, then all layout, theme and mood flows pass.
 
 ## 4. Component rules

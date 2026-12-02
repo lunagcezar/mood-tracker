@@ -16,34 +16,30 @@ import type { DateString } from '@/types/date';
 
 type MoodEmptyDayCardProps = {
   selectedDateString: DateString;
-  canAdd: boolean;
   onAdd: () => void;
 };
 
-export function MoodEmptyDayCard({ selectedDateString, canAdd, onAdd }: MoodEmptyDayCardProps) {
+export function MoodEmptyDayCard({ selectedDateString, onAdd }: MoodEmptyDayCardProps) {
   const { t, language } = useTranslation();
   const dateLabel = formatDateString(selectedDateString, { dateStyle: 'full' }, language);
 
   return (
-    canAdd && (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('calendar.noEntry')}</CardTitle>
-          <CardDescription>{dateLabel}</CardDescription>
-        </CardHeader>
-        <CardContent className="gap-4">
-          <Button
-            size="fluid"
-            className="gap-2"
-            onPress={onAdd}
-            disabled={!canAdd}
-            accessibilityLabel={t('calendar.addEntry')}
-          >
-            <Icon as={PlusIcon} className="size-5" />
-            <Text className="font-bold">{t('calendar.addEntry')}</Text>
-          </Button>
-        </CardContent>
-      </Card>
-    )
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('calendar.noEntry')}</CardTitle>
+        <CardDescription>{dateLabel}</CardDescription>
+      </CardHeader>
+      <CardContent className="gap-4">
+        <Button
+          size="fluid"
+          className="gap-2"
+          onPress={onAdd}
+          accessibilityLabel={t('calendar.addEntry')}
+        >
+          <Icon as={PlusIcon} className="size-5" />
+          <Text className="font-bold">{t('calendar.addEntry')}</Text>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

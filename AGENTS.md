@@ -141,6 +141,8 @@ Hard rules:
 - Compose screens from core primitives (`ScreenContainer`, `Card`, `Button`, `Text`,
   `Icon`) and shared feature cards (`MoodDetailsCard`, `MoodEmptyDayCard`). Do not
   reimplement card padding or CTA markup inline.
+- `Icon` inherits `TextClassContext`, so icons inside a `Button` use the button text
+  color automatically. Do not hardcode a button icon color unless it is intentional.
 - Read `effectiveColorScheme` and `effectiveLanguage` from `useSettings()`.
 - Do not use React Native's or NativeWind's `useColorScheme` directly in screens.
 - Import `ThemeProvider`, `Theme`, `DefaultTheme` and `DarkTheme` from `expo-router`.

@@ -101,10 +101,9 @@ export default function CalendarIndex() {
       <View className="gap-4">
         {selectedMood && selectedDateString ? (
           <MoodDetailsCard selectedMood={selectedMood} selectedDateString={selectedDateString} />
-        ) : selectedDateString ? (
+        ) : selectedDateString && selectedDateString <= today ? (
           <MoodEmptyDayCard
             selectedDateString={selectedDateString}
-            canAdd={selectedDateString <= today}
             onAdd={() =>
               router.push({
                 pathname: '/create',
