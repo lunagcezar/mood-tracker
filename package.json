@@ -1,17 +1,32 @@
 {
   "name": "mood-tracker",
-  "main": "expo-router/entry",
   "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start -c",
+    "start": "expo start",
     "android": "expo start -c --android",
     "ios": "expo start -c --ios",
     "web": "expo start -c --web",
-    "clean": "rm -rf .expo node_modules"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build:web": "expo export --platform web --output-dir dist",
+    "serve:web": "serve dist -l 4173 -s",
+    "test:e2e": "playwright test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "clean": "rimraf .expo node_modules",
+    "prepare": "husky"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
-    "@react-native-community/slider": "^5.2.2",
+    "@react-native-community/slider": "5.0.1",
     "@react-navigation/native": "^7.5.2",
     "@rn-primitives/dialog": "^1.5.2",
     "@rn-primitives/dropdown-menu": "^1.5.2",
@@ -22,6 +37,9 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "expo": "^54.0.38",
+    "expo-constants": "~18.0.14",
+    "expo-document-picker": "~14.0.8",
+    "expo-file-system": "~19.0.24",
     "expo-linking": "~8.0.12",
     "expo-localization": "^17.0.9",
     "expo-router": "~6.0.24",
@@ -32,7 +50,7 @@
     "nativewind": "^4.2.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-native": "0.81.4",
+    "react-native": "0.81.5",
     "react-native-reanimated": "~4.1.7",
     "react-native-safe-area-context": "~5.6.2",
     "react-native-screens": "~4.16.0",
@@ -45,10 +63,36 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",
+    "@playwright/test": "^1.65.1",
     "@types/react": "~19.1.17",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.6.14",
-    "typescript": "~5.9.3"
+    "@vitest/coverage-v8": "^5.1.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "rimraf": "^6.1.4",
+    "serve": "^14.2.8",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
   },
-  "private": true
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "oxlint --fix",
+      "oxfmt --write"
+    ],
+    "*.{json,jsonc,md,mdx,css,yml,yaml}": [
+      "oxfmt --write"
+    ]
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "expo": {
+    "install": {
+      "exclude": [
+        "@react-navigation/native"
+      ]
+    }
+  }
 }
