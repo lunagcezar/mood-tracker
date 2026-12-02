@@ -285,7 +285,7 @@ function DropdownMenuSeparator({
   );
 }
 
-function DropdownMenuShortcut({ className, ...props }: TextProps & React.RefAttributes<Text>) {
+function DropdownMenuShortcut({ className, ...props }: TextProps) {
   return (
     <Text
       className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
