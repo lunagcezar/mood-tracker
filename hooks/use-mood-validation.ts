@@ -1,61 +1,40 @@
-import { useCallback } from 'react';
-import { Alert } from 'react-native';
-import { MoodData } from '@/types/mood';
-import { useEntriesByPrefix } from './use-tanstack';
-import { extractDateFromId, getTodayString } from '@/lib/date';
-import { DateString } from '@/types/date';
+import { useCallback, useMemo } from 'react';
+
+import { useMoodEntries } from '@/hooks/use-tanstack';
+import { useToday } from '@/hooks/use-today';
+import {
+  validateEntryDate,
+  validateMoodRating,
+  type MoodValidationResult,
+} from '@/lib/mood-validation';
+import type { DateString } from '@/types/date';
 
 export function useMoodValidation() {
-  const moodData = useEntriesByPrefix<MoodData>('mood');
+  const moodData = useMoodEntries();
+  const today = useToday();
 
-  const checkIfDateExists = useCallback(
-    (dateString: DateString) => {
-      if (!moodData.data) return false;
-
-      return moodData.data.some((item) => {
-        const itemDate = extractDateFromId(item.id);
-        return itemDate === dateString;
-      });
-    },
-    [moodData.data]
-  );
-
-  const checkIfDateIsInFuture = useCallback(
-    (dateString: DateString) => dateString > getTodayString(),
-    []
+  const existingDates = useMemo(
+    () => new Set((moodData.data ?? []).map((entry) => entry.entryDate)),
+    [moodData.data],
   );
 
   const validateDate = useCallback(
-    (dateString: DateString): { isValid: boolean; error?: string } => {
-      if (checkIfDateIsInFuture(dateString)) {
-        return {
-          isValid: false,
-          error: 'You cannot create an entry for a future date.',
-        };
-      }
-
-      if (checkIfDateExists(dateString)) {
-        return {
-          isValid: false,
-          error:
-            'An entry for this date already exists. Please choose a different date or edit the existing entry.',
-        };
-      }
-
-      return { isValid: true };
-    },
-    [checkIfDateExists, checkIfDateIsInFuture]
+    (dateString: DateString): MoodValidationResult =>
+      validateEntryDate(dateString, existingDates, today),
+    [existingDates, today],
   );
 
-  const showValidationAlert = (error: string) => {
-    const title = error.includes('future') ? 'Invalid Date' : 'Entry Already Exists';
-    Alert.alert(title, error, [{ text: 'OK' }]);
-  };
+  const validateRating = useCallback(
+    (rating: number): MoodValidationResult => validateMoodRating(rating),
+    [],
+  );
 
   return {
-    checkIfDateExists,
-    checkIfDateIsInFuture,
+    existingDates,
     validateDate,
-    showValidationAlert,
+    validateRating,
+    isLoading: moodData.isLoading,
+    isError: moodData.isError,
+    refetch: moodData.refetch,
   };
 }

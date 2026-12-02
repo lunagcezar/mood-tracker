@@ -1,10 +1,13 @@
-import { useCallback } from 'react';
-import { useMoodForm } from './use-mood-form';
-import { useMoodValidation } from './use-mood-validation';
-import { extractDateFromId } from '@/lib/date';
-import { MoodData } from '@/types/mood';
-import { useEntryLoader } from './use-entry-loader';
-import { useSubmission } from './use-submission';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { TranslationKey } from '@/constants/i18n';
+import { useEntryLoader } from '@/hooks/use-entry-loader';
+import { useMoodForm } from '@/hooks/use-mood-form';
+import { useMoodValidation } from '@/hooks/use-mood-validation';
+import { useSubmission } from '@/hooks/use-submission';
+import { DuplicateMoodEntryError } from '@/lib/mood-repository';
+import type { MoodEntry } from '@/types/mood';
 
 type UseMoodEditorParams = {
   mode?: 'create' | 'edit';
@@ -13,6 +16,8 @@ type UseMoodEditorParams = {
 
 export function useMoodEditor({ mode = 'create', entryId }: UseMoodEditorParams = {}) {
   const isEditMode = mode === 'edit';
+  const [validationError, setValidationError] = useState<TranslationKey | null>(null);
+  const loadedEntryIdRef = useRef<string | null>(null);
 
   const {
     dayRating,
@@ -23,60 +28,142 @@ export function useMoodEditor({ mode = 'create', entryId }: UseMoodEditorParams 
     setSelectedDateString,
   } = useMoodForm();
 
-  const { entry, isLoading: isLoadingEntry } = useEntryLoader({
+  const {
+    entry,
+    isLoading: isLoadingEntry,
+    isError: hasLoadError,
+    refetch,
+  } = useEntryLoader({
     entryId,
     enabled: isEditMode,
-    onEntryLoaded: useCallback(
-      (loadedEntry: MoodData) => {
-        setDayRating(loadedEntry.dayRating);
-        setDayDetails(loadedEntry.dayDetails || '');
-        const dateString = extractDateFromId(loadedEntry.id);
-        if (dateString) {
-          setSelectedDateString(dateString);
-        }
-      },
-      [setDayRating, setDayDetails, setSelectedDateString]
-    ),
   });
 
-  const { validateDate, showValidationAlert } = useMoodValidation();
+  const { validateDate, validateRating, isLoading: isValidating } = useMoodValidation();
 
-  const { createEntry, updateEntry, isSubmitting } = useSubmission<MoodData>({ prefix: 'mood' });
+  const {
+    submit,
+    isSubmitting,
+    isError: hasSubmitError,
+    error: submitError,
+    reset,
+  } = useSubmission({
+    mode,
+    entryId,
+    onSuccess: () => router.back(),
+  });
 
-  const handleSubmit = useCallback(() => {
-    if (isEditMode && entryId) {
-      updateEntry(entryId, { dayRating, dayDetails });
-    } else {
-      const validation = validateDate(selectedDateString);
-      if (!validation.isValid && validation.error) {
-        showValidationAlert(validation.error);
+  useEffect(() => {
+    if (!entry || loadedEntryIdRef.current === entry.id) return;
+
+    loadedEntryIdRef.current = entry.id;
+    setDayRating(entry.dayRating);
+    setDayDetails(entry.dayDetails ?? '');
+    setSelectedDateString(entry.entryDate);
+  }, [entry, setDayRating, setDayDetails, setSelectedDateString]);
+
+  const isMissingEntryId = isEditMode && !entryId;
+  const isNotFound = isEditMode && Boolean(entryId) && !isLoadingEntry && !hasLoadError && !entry;
+  const isLoading = isEditMode ? isLoadingEntry : isValidating;
+
+  const errorMessageKey = useMemo<TranslationKey | null>(() => {
+    if (validationError) return validationError;
+    if (!hasSubmitError) return null;
+
+    if (submitError instanceof DuplicateMoodEntryError) {
+      return 'errors.duplicateDate';
+    }
+    return isEditMode ? 'errors.updateFailed' : 'errors.saveFailed';
+  }, [validationError, hasSubmitError, submitError, isEditMode]);
+
+  const clearError = useCallback(() => {
+    setValidationError(null);
+    reset();
+  }, [reset]);
+
+  const handleSubmit = useCallback(async () => {
+    setValidationError(null);
+    reset();
+
+    if (isEditMode) {
+      if (!entryId || !entry || isLoadingEntry) return;
+
+      const ratingValidation = validateRating(dayRating);
+      if (!ratingValidation.valid) {
+        setValidationError(ratingValidation.error.messageKey);
         return;
       }
-      createEntry({ dayRating, dayDetails }, selectedDateString);
+
+      await submit({ dayRating, dayDetails }, entry.entryDate);
+      return;
     }
+
+    const ratingValidation = validateRating(dayRating);
+    if (!ratingValidation.valid) {
+      setValidationError(ratingValidation.error.messageKey);
+      return;
+    }
+
+    const dateValidation = validateDate(selectedDateString);
+    if (!dateValidation.valid) {
+      setValidationError(dateValidation.error.messageKey);
+      return;
+    }
+
+    await submit({ dayRating, dayDetails }, selectedDateString);
   }, [
     isEditMode,
     entryId,
+    entry,
+    isLoadingEntry,
+    validateRating,
     dayRating,
+    submit,
     dayDetails,
-    selectedDateString,
     validateDate,
-    showValidationAlert,
-    createEntry,
-    updateEntry,
+    selectedDateString,
+    reset,
   ]);
+
+  const handleRatingChange = useCallback(
+    (rating: number) => {
+      setDayRating(rating);
+      clearError();
+    },
+    [setDayRating, clearError],
+  );
+
+  const handleDetailsChange = useCallback(
+    (details: string) => {
+      setDayDetails(details);
+      clearError();
+    },
+    [setDayDetails, clearError],
+  );
+
+  const handleDateChange = useCallback(
+    (dateString: Parameters<typeof setSelectedDateString>[0]) => {
+      setSelectedDateString(dateString);
+      clearError();
+    },
+    [setSelectedDateString, clearError],
+  );
 
   return {
     dayRating,
-    setDayRating,
+    setDayRating: handleRatingChange,
     dayDetails,
-    setDayDetails,
+    setDayDetails: handleDetailsChange,
     selectedDateString,
-    setSelectedDateString,
+    setSelectedDateString: handleDateChange,
     handleSubmit,
     isEditMode,
-    isLoading: isEditMode && isLoadingEntry,
+    isLoading,
     isSubmitting,
-    existingEntry: entry,
+    isNotFound,
+    isMissingEntryId,
+    hasLoadError,
+    refetchEntry: refetch,
+    errorMessageKey,
+    existingEntry: entry as MoodEntry | null,
   };
 }

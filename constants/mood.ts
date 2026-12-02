@@ -1,3 +1,5 @@
+import type { TranslationKey } from '@/constants/i18n';
+
 export enum MoodRating {
   EXTREMELY_SAD = 1,
   VERY_SAD = 2,
@@ -12,7 +14,7 @@ export enum MoodRating {
 }
 
 // Mapping for translation keys
-export const MOOD_LABEL_KEYS: Record<MoodRating, string> = {
+export const MOOD_LABEL_KEYS: Record<MoodRating, TranslationKey> = {
   [MoodRating.EXTREMELY_SAD]: 'mood.extremelySad',
   [MoodRating.VERY_SAD]: 'mood.verySad',
   [MoodRating.SAD]: 'mood.sad',
@@ -52,19 +54,24 @@ export const MOOD_COLORS_DARK: Record<MoodRating, string> = {
 };
 
 export const MOOD_RATINGS = Object.values(MoodRating).filter(
-  (value) => typeof value === 'number'
+  (value) => typeof value === 'number',
 ) as number[];
 
 export const MIN_MOOD_RATING = 1;
 export const MAX_MOOD_RATING = 10;
+/**
+ * Neutral default. Starting at 1 would silently record the worst possible mood
+ * when a user saves without touching the slider.
+ */
+export const DEFAULT_MOOD_RATING = 5;
 
-export function getMoodLabelKey(rating: number): string {
+export function getMoodLabelKey(rating: number): TranslationKey {
   return MOOD_LABEL_KEYS[rating as MoodRating] || 'mood.average';
 }
 
 export function getMoodColor(
   rating: number,
-  colorScheme: 'light' | 'dark' | null = 'light'
+  colorScheme: 'light' | 'dark' | null | undefined = 'light',
 ): string {
   const colors = colorScheme === 'dark' ? MOOD_COLORS_DARK : MOOD_COLORS_LIGHT;
   return colors[rating as MoodRating] || (colorScheme === 'dark' ? '#60a5fa' : '#2563eb');

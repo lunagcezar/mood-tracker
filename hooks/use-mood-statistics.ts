@@ -1,59 +1,29 @@
-import { useEntriesByPrefix } from '@/hooks/use-tanstack';
-import { extractDateFromId } from '@/lib/date';
-import { calculateAverage } from '@/lib/math';
-import { MoodData } from '@/types/mood';
 import { useMemo } from 'react';
 
-export function useMoodStatistics() {
-  const moodData = useEntriesByPrefix<MoodData>('mood');
+import { useSettings } from '@/contexts/settings';
+import { useMoodEntries } from '@/hooks/use-tanstack';
+import { useToday } from '@/hooks/use-today';
+import { stringToDate } from '@/lib/date';
+import { computeMoodStatistics, type MoodStatistics } from '@/lib/statistics';
 
-  const statistics = useMemo(() => {
-    if (!moodData.data || moodData.data.length === 0) {
-      return {
-        yearAverage: null,
-        monthAverage: null,
-        weekAverage: null,
-      };
-    }
+export function useMoodStatistics(): MoodStatistics & {
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
+} {
+  const moodData = useMoodEntries();
+  const today = useToday();
+  const { settings } = useSettings();
 
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
+  const statistics = useMemo(
+    () => computeMoodStatistics(moodData.data ?? [], stringToDate(today), settings.weekStartsOn),
+    [moodData.data, today, settings.weekStartsOn],
+  );
 
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - now.getDay());
-    startOfWeek.setHours(0, 0, 0, 0);
-
-    const yearRatings: number[] = [];
-    const monthRatings: number[] = [];
-    const weekRatings: number[] = [];
-
-    moodData.data.forEach((item) => {
-      const dateString = extractDateFromId(item.id);
-      if (!dateString) return;
-
-      const [year, month, day] = dateString.split('-').map(Number);
-      const itemDate = new Date(year, month - 1, day);
-
-      if (year === currentYear) {
-        yearRatings.push(item.dayRating);
-
-        if (month - 1 === currentMonth) {
-          monthRatings.push(item.dayRating);
-
-          if (itemDate >= startOfWeek) {
-            weekRatings.push(item.dayRating);
-          }
-        }
-      }
-    });
-
-    return {
-      yearAverage: calculateAverage(yearRatings),
-      monthAverage: calculateAverage(monthRatings),
-      weekAverage: calculateAverage(weekRatings),
-    };
-  }, [moodData.data]);
-
-  return statistics;
+  return {
+    ...statistics,
+    isLoading: moodData.isLoading,
+    isError: moodData.isError,
+    refetch: moodData.refetch,
+  };
 }

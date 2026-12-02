@@ -1,10 +1,13 @@
-import { SETTINGS_KEY } from '@/constants/settings';
-import { setItem } from '@/lib/async-storage';
-import type { Settings } from '@/types/settings';
-import type { ColorScheme, Language } from '@/types/settings';
 import { getLocales } from 'expo-localization';
 
-export function getColorSchemeLabelKey(scheme: ColorScheme): string {
+import type { TranslationKey } from '@/constants/i18n';
+import { SETTINGS_KEY } from '@/constants/settings';
+import { setItem } from '@/lib/async-storage';
+import type { ColorScheme, Language, Settings, WeekStart } from '@/types/settings';
+
+export { isColorScheme, isLanguage, isWeekStart, parseSettings } from '@/lib/settings-validation';
+
+export function getColorSchemeLabelKey(scheme: ColorScheme): TranslationKey {
   switch (scheme) {
     case 'light':
       return 'settings.light';
@@ -15,7 +18,7 @@ export function getColorSchemeLabelKey(scheme: ColorScheme): string {
   }
 }
 
-export function getLanguageLabelKey(lang: Language): string {
+export function getLanguageLabelKey(lang: Language): TranslationKey {
   switch (lang) {
     case 'en':
       return 'settings.english';
@@ -24,6 +27,10 @@ export function getLanguageLabelKey(lang: Language): string {
     case 'system':
       return 'settings.useSystemSettings';
   }
+}
+
+export function getWeekStartLabelKey(weekStart: WeekStart): TranslationKey {
+  return weekStart === 1 ? 'settings.monday' : 'settings.sunday';
 }
 
 export function getSystemLanguage(): 'en' | 'pt-BR' {
@@ -50,7 +57,7 @@ export function getSystemLanguage(): 'en' | 'pt-BR' {
 export async function updateSetting<T extends keyof Settings>(
   settings: Settings,
   key: T,
-  value: Settings[T]
+  value: Settings[T],
 ): Promise<Settings> {
   const newSettings = { ...settings, [key]: value };
   await setItem(SETTINGS_KEY, newSettings);

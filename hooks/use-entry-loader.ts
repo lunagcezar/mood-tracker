@@ -1,41 +1,18 @@
-import { useEffect } from 'react';
-import { useEntryById } from './use-tanstack';
-import { TimestampedData } from '@/types/settings';
+import { useMoodEntry } from '@/hooks/use-tanstack';
 
-type UseEntryLoaderParams<T extends TimestampedData> = {
+type UseEntryLoaderParams = {
   entryId?: string;
   enabled: boolean;
-  onEntryLoaded?: (entry: T) => void;
 };
 
-export function useEntryLoader<T extends TimestampedData>({
-  entryId,
-  enabled,
-  onEntryLoaded,
-}: UseEntryLoaderParams<T>) {
-  const {
-    data: entry,
-    refetch,
-    isLoading,
-  } = useEntryById<T>(entryId || '', {
-    enabled: enabled && !!entryId,
-  });
-
-  useEffect(() => {
-    if (enabled && entryId) {
-      refetch();
-    }
-  }, [enabled, entryId, refetch]);
-
-  useEffect(() => {
-    if (entry && onEntryLoaded) {
-      onEntryLoaded(entry);
-    }
-  }, [entry, onEntryLoaded]);
+export function useEntryLoader({ entryId, enabled }: UseEntryLoaderParams) {
+  const query = useMoodEntry(enabled ? entryId : undefined);
 
   return {
-    entry,
-    isLoading,
-    refetch,
+    entry: query.data ?? null,
+    isLoading: enabled && query.isLoading,
+    isError: enabled && query.isError,
+    error: query.error,
+    refetch: query.refetch,
   };
 }

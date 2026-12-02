@@ -1,25 +1,32 @@
-import { translations } from '@/constants/i18n';
-import { useSettings } from '@/contexts/settings';
 import { useMemo } from 'react';
+
+import { translations, type TranslationKey } from '@/constants/i18n';
+import { useSettings } from '@/contexts/settings';
+
+function lookup(dictionary: unknown, key: TranslationKey): string | undefined {
+  let current: unknown = dictionary;
+
+  for (const part of key.split('.')) {
+    if (typeof current !== 'object' || current === null || !(part in current)) {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[part];
+  }
+
+  return typeof current === 'string' ? current : undefined;
+}
 
 export function useTranslation() {
   const { effectiveLanguage } = useSettings();
 
   const t = useMemo(() => {
-    return (key: string): string => {
-      const keys = key.split('.');
-      let value: any = translations[effectiveLanguage];
-
-      for (const k of keys) {
-        if (value && typeof value === 'object' && k in value) {
-          value = value[k];
-        } else {
-          console.warn(`Translation key not found: ${key}`);
-          return key;
-        }
+    return (key: TranslationKey): string => {
+      const value = lookup(translations[effectiveLanguage], key);
+      if (value === undefined) {
+        console.warn(`Translation key not found: ${key}`);
+        return key;
       }
-
-      return typeof value === 'string' ? value : key;
+      return value;
     };
   }, [effectiveLanguage]);
 

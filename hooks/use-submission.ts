@@ -1,40 +1,62 @@
-import { router } from 'expo-router';
-import { useSaveEntry, useUpdateEntry } from './use-tanstack';
-import { stringToDate } from '@/lib/date';
-import { DateString } from '@/types/date';
-import { TimestampedData } from '@/types/settings';
+import { useCallback, useRef } from 'react';
+
+import { useCreateMoodEntry, useUpdateMoodEntry } from '@/hooks/use-tanstack';
+import type { DateString } from '@/types/date';
+
+export type MoodSubmissionInput = {
+  dayRating: number;
+  dayDetails?: string;
+};
 
 type UseSubmissionProps = {
-  prefix: string;
+  mode: 'create' | 'edit';
+  entryId?: string;
   onSuccess?: () => void;
 };
 
-export function useSubmission<T extends TimestampedData>({
-  prefix,
-  onSuccess,
-}: UseSubmissionProps) {
-  const defaultOnSuccess = () => router.back();
-  const handleSuccess = onSuccess || defaultOnSuccess;
+export function useSubmission({ mode, entryId, onSuccess }: UseSubmissionProps) {
+  const createMutation = useCreateMoodEntry(() => onSuccess?.());
+  const updateMutation = useUpdateMoodEntry(() => onSuccess?.());
+  const submittingRef = useRef(false);
 
-  const saveMutation = useSaveEntry<T>(prefix, handleSuccess);
-  const updateMutation = useUpdateEntry<T>(prefix, handleSuccess);
+  const submit = useCallback(
+    async (input: MoodSubmissionInput, dateString: DateString) => {
+      if (submittingRef.current) return;
 
-  const createEntry = (
-    data: Omit<T, 'id' | 'created_at' | 'updated_at'>,
-    dateString?: DateString
-  ) => {
-    saveMutation.mutate({ data, date: dateString ? stringToDate(dateString) : undefined });
-  };
+      submittingRef.current = true;
+      try {
+        if (mode === 'edit') {
+          if (!entryId) return;
+          await updateMutation.mutateAsync({
+            id: entryId,
+            changes: { dayRating: input.dayRating, dayDetails: input.dayDetails },
+          });
+        } else {
+          await createMutation.mutateAsync({
+            entryDate: dateString,
+            dayRating: input.dayRating,
+            dayDetails: input.dayDetails,
+          });
+        }
+      } catch {
+        // The mutation exposes the error state; the caller keeps the form data.
+      } finally {
+        submittingRef.current = false;
+      }
+    },
+    [mode, entryId, createMutation, updateMutation],
+  );
 
-  const updateEntry = (id: string, data: Partial<T>) => {
-    updateMutation.mutate({ id, data });
-  };
+  const reset = useCallback(() => {
+    createMutation.reset();
+    updateMutation.reset();
+  }, [createMutation, updateMutation]);
 
   return {
-    createEntry,
-    updateEntry,
-    isSaving: saveMutation.isPending,
-    isUpdating: updateMutation.isPending,
-    isSubmitting: saveMutation.isPending || updateMutation.isPending,
+    submit,
+    isSubmitting: createMutation.isPending || updateMutation.isPending,
+    isError: createMutation.isError || updateMutation.isError,
+    error: createMutation.error ?? updateMutation.error,
+    reset,
   };
 }

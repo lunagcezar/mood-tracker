@@ -1,67 +1,84 @@
-import { useEntriesByPrefix } from '@/hooks/use-tanstack';
-import { extractDateFromId, getCalendarDays, getTodayString } from '@/lib/date';
-import { DateString } from '@/types/date';
-import { MoodData } from '@/types/mood';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useMoodEntries } from '@/hooks/use-tanstack';
+import { useToday } from '@/hooks/use-today';
+import { useTranslation } from '@/hooks/use-translation';
+import { getCalendarDays, getMonthName, stringToDate } from '@/lib/date';
+import type { DateString } from '@/types/date';
+import type { MoodEntry } from '@/types/mood';
+
+type CalendarView = {
+  year: number;
+  month: number;
+};
 
 export function useCalendarIndex() {
-  const moodData = useEntriesByPrefix<MoodData>('mood');
-  const today = new Date();
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [selectedDateString, setSelectedDateString] = useState(getTodayString());
+  const moodData = useMoodEntries();
+  const today = useToday();
+  const { language } = useTranslation();
+
+  const [view, setView] = useState<CalendarView>(() => {
+    const initial = stringToDate(today);
+    return { year: initial.getFullYear(), month: initial.getMonth() };
+  });
+  const [selectedDateString, setSelectedDateString] = useState<DateString>(today);
+  const previousTodayRef = useRef(today);
+
+  useEffect(() => {
+    if (selectedDateString === previousTodayRef.current) {
+      setSelectedDateString(today);
+    }
+    previousTodayRef.current = today;
+  }, [today, selectedDateString]);
 
   const moodByDate = useMemo(() => {
-    if (!moodData.data) return {};
-
-    return moodData.data.reduce<Record<string, MoodData>>((acc, item) => {
-      const dateKey = extractDateFromId(item.id);
-      if (dateKey) {
-        acc[dateKey] = item;
-      }
+    return (moodData.data ?? []).reduce<Partial<Record<DateString, MoodEntry>>>((acc, entry) => {
+      acc[entry.entryDate] = entry;
       return acc;
     }, {});
   }, [moodData.data]);
 
   const calendarDays = useMemo(
-    () => getCalendarDays(currentYear, currentMonth),
-    [currentYear, currentMonth]
+    () => getCalendarDays(view.year, view.month),
+    [view.year, view.month],
   );
 
+  /** Pure updater: changing month never triggers a second setState. */
   const changeMonth = useCallback((offset: number) => {
-    setCurrentMonth((prev) => {
-      const newMonth = prev + offset;
-      if (newMonth < 0) {
-        setCurrentYear((y) => y - 1);
-        return 11;
-      }
-      if (newMonth > 11) {
-        setCurrentYear((y) => y + 1);
-        return 0;
-      }
-      return newMonth;
+    setView((previous) => {
+      const next = new Date(previous.year, previous.month + offset, 1, 12);
+      return { year: next.getFullYear(), month: next.getMonth() };
     });
   }, []);
 
-  const monthName = new Date(currentYear, currentMonth, 1).toLocaleString('default', {
-    month: 'long',
-  });
+  const monthName = useMemo(
+    () => getMonthName(view.year, view.month, language),
+    [view.year, view.month, language],
+  );
 
   const selectDate = useCallback((dateString: DateString) => {
     setSelectedDateString(dateString);
   }, []);
 
-  const selectedMood = selectedDateString ? moodByDate[selectedDateString] : null;
+  const goToDate = useCallback((dateString: DateString) => {
+    const target = stringToDate(dateString);
+    setView({ year: target.getFullYear(), month: target.getMonth() });
+  }, []);
 
   return {
     moodByDate,
     calendarDays,
     changeMonth,
     monthName,
-    currentYear,
-    currentMonth,
+    currentYear: view.year,
+    currentMonth: view.month,
     selectedDateString,
     selectDate,
-    selectedMood,
+    goToDate,
+    selectedMood: selectedDateString ? (moodByDate[selectedDateString] ?? null) : null,
+    today,
+    isLoading: moodData.isLoading,
+    isError: moodData.isError,
+    refetch: moodData.refetch,
   };
 }
