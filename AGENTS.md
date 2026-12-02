@@ -185,6 +185,8 @@ Checklist: `docs/accessibility.md`.
 - Expo-managed packages follow SDK 58. Use `pnpm exec expo install --fix` and
   `npx expo-doctor@latest`; do not force majors Expo pins (Tailwind 4, AsyncStorage 3,
   React 19.3.1, Reanimated 4.8).
+- Security overrides live in `pnpm-workspace.yaml`. Keep the scoped
+  `@expo/fingerprint>minimatch` override; never globalize it.
 
 ## 14. Documentation maintenance
 

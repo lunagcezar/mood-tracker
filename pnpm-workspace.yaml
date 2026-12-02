@@ -2,3 +2,6 @@ packages:
   - .
 
 nodeLinker: hoisted
+
+overrides:
+  '@expo/fingerprint>minimatch': 11.0.10

@@ -65,3 +65,5 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Fixed the numeric settings radio group so week-start values work.
 - Removed deprecated transitive `glob@7`, `inflight` and `rimraf@3` by upgrading
   the Expo/React Native toolchain.
+- Added a scoped `@expo/fingerprint>minimatch` override to 11.0.10; `pnpm audit` now
+  reports no known vulnerabilities without changing unrelated `minimatch` versions.

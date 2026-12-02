@@ -7,13 +7,15 @@
    `splash`; configure the splash plugin.
 5. Migrate `app/+html.tsx` to `useServerDocumentContext()` and render head/body nodes.
 6. Fix TypeScript 6 `baseUrl` deprecation and RN 0.88 strict ref types.
-7. Run `pnpm check`, `npx expo-doctor@latest` and `pnpm test:e2e`.
-8. Update README, AGENTS, docs, ADR and changelog.
-9. Commit the upgrade.
+7. Add the scoped `@expo/fingerprint>minimatch` override and verify `pnpm audit`.
+8. Run `pnpm check`, `npx expo-doctor@latest` and `pnpm test:e2e`.
+9. Update README, AGENTS, docs, ADR and changelog.
+10. Commit the upgrade.
 
 ## Verification
 
 - `pnpm why glob inflight rimraf`
+- `pnpm audit`
 - `pnpm exec expo install --check`
 - `npx expo-doctor@latest`
 - `pnpm check`

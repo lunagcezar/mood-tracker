@@ -40,6 +40,7 @@ Reanimated 4.7, TypeScript 6) instead of forcing the newest npm version.
 - React Native 0.88's strict TypeScript API requires instance ref types; unused
   `RefAttributes` were removed from presentational components.
 - Node 22.13 is the minimum.
-- Two moderate `minimatch` advisories remain inside `@expo/fingerprint` (build
-  tooling). They are upstream and not forced with an override to avoid breaking
-  Expo's fingerprint behavior.
+- `@expo/fingerprint` still declares `minimatch@^10.2.6`, which is affected by two
+  moderate advisories. A **scoped override** in `pnpm-workspace.yaml`
+  (`@expo/fingerprint>minimatch: 11.0.10`) resolves both without touching unrelated
+  `minimatch` versions. `pnpm audit` is clean and Expo Doctor/export/E2E still pass.

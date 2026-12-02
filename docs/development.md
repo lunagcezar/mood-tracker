@@ -195,9 +195,17 @@ Vitest mirrors this in `vitest.config.mts` with an alias to the repository root.
 The rule is intentionally disabled. It does not understand those package
 re-exports and produces false positives.
 
-### `pnpm audit` reports two `minimatch` advisories
+### `pnpm audit` and the `minimatch` override
 
-Both come from `@expo/fingerprint@0.22.0` (build-time fingerprinting) inside Expo
-SDK 58. They are moderate, not runtime user-data paths, and there is no upstream
-fix in this SDK. Do not add a global `minimatch` override: it would force major
-versions onto unrelated packages and can break Expo's fingerprint behavior.
+`@expo/fingerprint@0.22.0` declares `minimatch@^10.2.6`, which has two moderate
+advisories. `pnpm-workspace.yaml` applies a **scoped** override:
+
+```yaml
+overrides:
+  '@expo/fingerprint>minimatch': 11.0.10
+```
+
+Never replace this with a global `minimatch` override: `serve-handler` legitimately
+uses `minimatch@3` and a global force would break unrelated packages. After changing
+the override run `pnpm audit`, `npx expo-doctor@latest`, `pnpm build:web` and
+`pnpm test:e2e` to confirm fingerprint/export still work.

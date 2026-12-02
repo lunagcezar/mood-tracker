@@ -31,13 +31,13 @@ the breaking changes.
 - App config schema migration.
 - Root HTML hydration migration.
 - TypeScript strict API fixes.
+- Scoped `minimatch` security override for `@expo/fingerprint`.
 - Documentation and changelog.
 
 ### Out of scope
 
 - Forcing majors that Expo pins (Tailwind 4, AsyncStorage 3, Reanimated 4.8).
 - Native store builds (no Android/iOS projects in this repository).
-- Upstream `minimatch` advisories inside Expo's fingerprint tooling.
 
 ## 2. Requirements
 
@@ -48,6 +48,7 @@ the breaking changes.
 - **REQ-005**: `pnpm check` and `pnpm test:e2e` pass.
 - **REQ-006**: Deprecated `glob@7`, `inflight` and `rimraf@3` are absent.
 - **REQ-007**: Node engine is `>=22.13`.
+- **REQ-008**: `pnpm audit` reports no known vulnerabilities.
 
 ## 3. Acceptance Criteria
 
@@ -57,6 +58,7 @@ the breaking changes.
 - **AC-003**: Given `npx expo-doctor@latest`, then 20/20 checks pass.
 - **AC-004**: Given `pnpm test:e2e`, then the 4 web flows pass and the page hydrates.
 - **AC-005**: Given `pnpm check`, then format, lint, typecheck and 36 unit tests pass.
+- **AC-006**: Given `pnpm audit`, then no known vulnerabilities are reported.
 
 ## 4. Migration notes
 
@@ -65,6 +67,8 @@ the breaking changes.
 - Unused `RefAttributes` removed from card, textarea and dropdown components.
 - `newArchEnabled`, `edgeToEdgeEnabled` and top-level `splash` removed from `app.json`.
 - Splash config moved into the `expo-splash-screen` plugin.
+- `pnpm-workspace.yaml` overrides `@expo/fingerprint>minimatch` to 11.0.10. The
+  override is scoped so `serve-handler` keeps its required `minimatch@3`.
 
 ## 5. Related
 
