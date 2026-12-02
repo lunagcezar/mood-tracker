@@ -24,6 +24,13 @@ AsyncStorage and are never sent to a server.
 - **Accessible controls** — labels, roles and states on the FAB, slider, calendar and editor.
 - **Automated UI smoke tests** — Playwright covers create, delete, export, import and language switching on web.
 
+## Preview
+
+|                              Index                               |                                     Calendar view                                     |                               New entry                               |
+| :--------------------------------------------------------------: | :-----------------------------------------------------------------------------------: | :-------------------------------------------------------------------: |
+| <img src="docs/assets/index.png" alt="Index page" width="240" /> |        <img src="docs/assets/calendar.png" alt="Calendar view" width="240" />         | <img src="docs/assets/create.png" alt="New entry page" width="240" /> |
+|     Year, month and week averages with the create-entry FAB.     | Month calendar with per-day ratings, selected-day details and the empty-day shortcut. |      Mood form with date, rating slider, notes and save action.       |
+
 ## Screens
 
 | Route            | Purpose                                                   |
