@@ -37,7 +37,6 @@ export const en = {
 
   calendar: {
     noEntry: 'No entry for this day',
-    addEntryDescription: 'Record how this day felt.',
     addEntry: 'Add entry',
   },
 

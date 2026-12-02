@@ -25,26 +25,25 @@ export function MoodEmptyDayCard({ selectedDateString, canAdd, onAdd }: MoodEmpt
   const dateLabel = formatDateString(selectedDateString, { dateStyle: 'full' }, language);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('calendar.noEntry')}</CardTitle>
-        <CardDescription>{dateLabel}</CardDescription>
-      </CardHeader>
-      <CardContent className="gap-4">
-        <Text variant="muted">
-          {canAdd ? t('calendar.addEntryDescription') : t('errors.futureDate')}
-        </Text>
-        <Button
-          size="fluid"
-          className="gap-2"
-          onPress={onAdd}
-          disabled={!canAdd}
-          accessibilityLabel={t('calendar.addEntry')}
-        >
-          <Icon as={PlusIcon} className="size-5" />
-          <Text className="font-bold">{t('calendar.addEntry')}</Text>
-        </Button>
-      </CardContent>
-    </Card>
+    canAdd && (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('calendar.noEntry')}</CardTitle>
+          <CardDescription>{dateLabel}</CardDescription>
+        </CardHeader>
+        <CardContent className="gap-4">
+          <Button
+            size="fluid"
+            className="gap-2"
+            onPress={onAdd}
+            disabled={!canAdd}
+            accessibilityLabel={t('calendar.addEntry')}
+          >
+            <Icon as={PlusIcon} className="size-5" />
+            <Text className="font-bold">{t('calendar.addEntry')}</Text>
+          </Button>
+        </CardContent>
+      </Card>
+    )
   );
 }

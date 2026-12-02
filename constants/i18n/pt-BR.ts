@@ -39,7 +39,6 @@ export const ptBR = {
 
   calendar: {
     noEntry: 'Nenhuma entrada para este dia',
-    addEntryDescription: 'Registre como este dia foi.',
     addEntry: 'Adicionar entrada',
   },
 
