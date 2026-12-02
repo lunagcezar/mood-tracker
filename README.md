@@ -1,73 +1,242 @@
-# Minimal Template
+# Mood Tracker
 
-This is a [React Native](https://reactnative.dev/) project built with [Expo](https://expo.dev/) and [React Native Reusables](https://reactnativereusables.com).
+A small, local-first mood diary for Android, iOS and the web. One entry per local
+calendar day, with a 1–10 mood rating, an optional note, calendar history and
+year/month/week averages.
 
-It was initialized using the following command:
+The app is intentionally offline: entries are stored on the device with
+AsyncStorage and are never sent to a server.
 
-```bash
-npx @react-native-reusables/cli@latest init -t mood-tracker
+## Features
+
+- **Daily check-in** — rate the day from 1 to 10 and add optional details.
+- **One entry per day** — enforced in the UI and again at the storage boundary.
+- **Calendar history** — month view with per-day ratings, entry details and edit/delete.
+- **Averages** — independent year, month and week averages that survive month/year boundaries.
+- **Edit safely** — the form waits for the entry to load and never falls back to "create".
+- **Visible failures** — loading, saving, deleting, exporting and corrupted-record states are surfaced.
+- **Bilingual UI** — English and Brazilian Portuguese, with a system-language default.
+- **Theme control** — light, dark or system, applied consistently across screens.
+- **Data ownership** — delete entries, export the full history as JSON and import a
+  previous export additively (existing days always win).
+- **Configurable week** — start weekly averages on Monday or Sunday.
+- **Accessible controls** — labels, roles and states on the FAB, slider, calendar and editor.
+- **Automated UI smoke tests** — Playwright covers create, delete, export, import and language switching on web.
+
+## Screens
+
+| Route            | Purpose                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `/`              | Year, month and week averages, plus the create-entry FAB. |
+| `/create`        | New entry: date picker, mood slider and notes.            |
+| `/edit?entryId=` | Edit an existing entry; blocks invalid or missing IDs.    |
+| `/calendar`      | Month calendar, selected-day details, edit and delete.    |
+| `/settings`      | Theme, language, JSON export and local-data notice.       |
+| `/+not-found`    | Localized fallback route.                                 |
+
+## Tech stack
+
+| Layer           | Technology                                       |
+| --------------- | ------------------------------------------------ |
+| Runtime         | Expo SDK 54, React Native 0.81, React 19         |
+| Routing         | Expo Router 6 (typed routes)                     |
+| Language        | TypeScript 5.9, `strict: true`                   |
+| Styling         | NativeWind 4 + Tailwind CSS 3                    |
+| UI primitives   | React Native Reusables / `@rn-primitives`        |
+| Server state    | TanStack Query 5                                 |
+| Persistence     | `@react-native-async-storage/async-storage`      |
+| Localization    | `expo-localization` + typed in-repo dictionaries |
+| Tests           | Vitest 5 + Playwright                            |
+| Formatting      | Oxfmt                                            |
+| Linting         | Oxlint                                           |
+| Git hooks       | Husky + lint-staged                              |
+| Package manager | pnpm (lockfile committed)                        |
+
+## Architecture
+
+```text
+app/                     Expo Router routes only
+components/ui/core/      Reusable primitives (button, card, calendar day, ...)
+components/ui/shared/    Feature components (mood editor, calendar, details card)
+components/ui/features/  Settings-specific components
+contexts/                Settings provider (theme + language hydration)
+hooks/                   Screen/feature state and TanStack Query bindings
+lib/                     Pure logic, validation, dates, statistics and persistence
+constants/               Mood scale, configuration, i18n dictionaries
+types/                   Domain types (MoodEntry, DateString, Settings)
+spec/                    Spec-driven development artifacts
+docs/                    Architecture, data model, testing, privacy and ADRs
 ```
 
-## Getting Started
+Data flows in one direction:
 
-To run the development server:
-
-```bash
-    npm run dev
-    # or
-    yarn dev
-    # or
-    pnpm dev
-    # or
-    bun dev
+```text
+UI → hooks → TanStack Query → lib/mood-repository.ts → lib/async-storage.ts → AsyncStorage
 ```
 
-This will start the Expo Dev Server. Open the app in:
+The repository is the only module that knows storage keys, migration rules and
+runtime validation. Components and hooks never touch AsyncStorage directly.
 
-- **iOS**: press `i` to launch in the iOS simulator _(Mac only)_
-- **Android**: press `a` to launch in the Android emulator
-- **Web**: press `w` to run in a browser
+More detail: [`docs/architecture.md`](docs/architecture.md).
 
-You can also scan the QR code using the [Expo Go](https://expo.dev/go) app on your device. This project fully supports running in Expo Go for quick testing on physical devices.
+## Data model
 
-## Adding components
-
-You can add more reusable components using the CLI:
-
-```bash
-npx react-native-reusables/cli@latest add [...components]
+```ts
+type MoodEntry = {
+  id: string; // "mood:YYYY-MM-DD"
+  entryDate: DateString; // local calendar day, YYYY-MM-DD
+  dayRating: number; // integer 1..10
+  dayDetails?: string; // trimmed, max 2000 chars
+  createdAt: string; // ISO timestamp
+  updatedAt: string; // ISO timestamp
+  schemaVersion: 1;
+};
 ```
 
-> e.g. `npx react-native-reusables/cli@latest add input textarea`
+- The storage key is deterministic: `mood:YYYY-MM-DD`.
+- Creating a second entry for the same day throws `DuplicateMoodEntryError`; the
+  repository serializes concurrent writes so two quick taps cannot both succeed.
+- Legacy `mood-YYYYMMDD-random` records are migrated on read. Duplicate legacy
+  records keep the most recently updated one.
+- A corrupt record is skipped (and quarantined when that day is rewritten) without
+  taking down the rest of the history.
 
-If you don't specify any component names, you'll be prompted to select which components to add interactively. Use the `--all` flag to install all available components at once.
+More detail: [`docs/data-model.md`](docs/data-model.md).
 
-## Project Features
+## Getting started
 
-- ⚛️ Built with [Expo Router](https://expo.dev/router)
-- 🎨 Styled with [Tailwind CSS](https://tailwindcss.com/) via [Nativewind](https://www.nativewind.dev/)
-- 📦 UI powered by [React Native Reusables](https://github.com/founded-labs/react-native-reusables)
-- 🚀 New Architecture enabled
-- 🔥 Edge to Edge enabled
-- 📱 Runs on iOS, Android, and Web
+### Prerequisites
 
-## Learn More
+- Node.js 20+
+- pnpm 12+
+- Expo Go, an Android emulator, an iOS simulator (macOS) or a browser
 
-To dive deeper into the technologies used:
+`pnpm-workspace.yaml` sets `nodeLinker: hoisted` so Metro can resolve native
+packages from the project root. `pnpm-lock.yaml` is the only committed lockfile.
 
-- [React Native Docs](https://reactnative.dev/docs/getting-started)
-- [Expo Docs](https://docs.expo.dev/)
-- [Nativewind Docs](https://www.nativewind.dev/)
-- [React Native Reusables](https://reactnativereusables.com)
+### Install and run
 
-## Deploy with EAS
+```bash
+pnpm install
+pnpm dev
+```
 
-The easiest way to deploy your app is with [Expo Application Services (EAS)](https://expo.dev/eas).
+Then press `a` for Android, `i` for iOS or `w` for web in the Expo terminal.
 
-- [EAS Build](https://docs.expo.dev/build/introduction/)
-- [EAS Updates](https://docs.expo.dev/eas-update/introduction/)
-- [EAS Submit](https://docs.expo.dev/submit/introduction/)
+```bash
+pnpm android
+pnpm ios
+pnpm web
+```
 
----
+## Scripts
 
-If you enjoy using React Native Reusables, please consider giving it a ⭐ on [GitHub](https://github.com/founded-labs/react-native-reusables). Your support means a lot!
+| Command                | Description                             |
+| ---------------------- | --------------------------------------- |
+| `pnpm dev`             | Start Expo with a cleared cache.        |
+| `pnpm start`           | Start Expo normally.                    |
+| `pnpm android/ios/web` | Start Expo targeting a platform.        |
+| `pnpm typecheck`       | Run `tsc --noEmit`.                     |
+| `pnpm lint`            | Run Oxlint.                             |
+| `pnpm lint:fix`        | Run Oxlint with fixes.                  |
+| `pnpm format`          | Format with Oxfmt.                      |
+| `pnpm format:check`    | Verify formatting without writing.      |
+| `pnpm test`            | Run the Vitest suite once.              |
+| `pnpm test:watch`      | Run Vitest in watch mode.               |
+| `pnpm test:coverage`   | Run Vitest with V8 coverage.            |
+| `pnpm build:web`       | Export the static web build to `dist/`. |
+| `pnpm serve:web`       | Serve `dist/` on port 4173.             |
+| `pnpm test:e2e`        | Build, serve and run Playwright.        |
+| `pnpm check`           | Format + lint + typecheck + unit tests. |
+| `pnpm clean`           | Remove `.expo` and `node_modules`.      |
+
+A pre-commit hook runs `oxlint --fix` and `oxfmt --write` on staged files through
+lint-staged.
+
+## Testing
+
+The Vitest suite covers the pure and storage-facing rules most likely to lose or
+corrupt data:
+
+- date parsing, leap years, DST-safe serialization and week boundaries;
+- duplicate/future/invalid mood validation;
+- deterministic keys, concurrent creates, updates, deletes and legacy migration;
+- corruption isolation and quarantine;
+- weekly averages across month and year boundaries;
+- settings validation.
+
+```bash
+pnpm test
+pnpm test:coverage
+pnpm test:e2e
+```
+
+The Playwright suite builds the static web app and tests the real user flows in
+Chromium: create, calendar delete, JSON export, JSON import and language switch.
+See [`docs/testing.md`](docs/testing.md) for the full matrix.
+
+## Privacy
+
+This app has no backend, no account and no analytics. Entries and settings live
+in AsyncStorage on the device. Export a JSON copy before uninstalling the app.
+
+See [`docs/privacy.md`](docs/privacy.md) for the threat model, retention and
+deletion behavior. Mood notes are personal reflections, not clinical data or a
+diagnosis.
+
+## Localization and theming
+
+- Translation keys are typed from `constants/i18n/en.ts`; a missing or misspelled
+  key is a compile-time error.
+- `pt-BR.ts` must satisfy the same key shape.
+- Screens use `effectiveLanguage` and `effectiveColorScheme` from the settings
+  context, so manual choices override the system without visual drift.
+- Weekly averages start on Monday by default (ISO-8601) and can be switched to
+  Sunday in Settings. See
+  [`docs/decisions/adr-002-week-starts-monday.md`](docs/decisions/adr-002-week-starts-monday.md).
+
+See [`docs/i18n-and-theming.md`](docs/i18n-and-theming.md).
+
+## Spec-driven development
+
+Work is planned as:
+
+```text
+Spec → Plan → Tasks → Code (test-first) → Verify → Commit
+```
+
+- Specs live in [`spec/`](spec/); see [`spec/README.md`](spec/README.md) for naming and
+  the template.
+- The audit that motivated this version is in
+  [`spec/spec-001-data-integrity-and-reliability.md`](spec/spec-001-data-integrity-and-reliability.md).
+- Tooling and documentation work is in
+  [`spec/spec-002-tooling-docs-and-sdd.md`](spec/spec-002-tooling-docs-and-sdd.md).
+- Agent guidelines are in [`AGENTS.md`](AGENTS.md).
+
+## Documentation index
+
+| Document                                               | Contents                                       |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| [`docs/requirements.md`](docs/requirements.md)         | Functional and non-functional requirements.    |
+| [`docs/architecture.md`](docs/architecture.md)         | Layers, data flow, error and concurrency.      |
+| [`docs/data-model.md`](docs/data-model.md)             | Entry model, keys, migration, statistics.      |
+| [`docs/development.md`](docs/development.md)           | Setup, tooling, hooks and CI suggestions.      |
+| [`docs/testing.md`](docs/testing.md)                   | Test strategy and regression matrix.           |
+| [`docs/privacy.md`](docs/privacy.md)                   | Local storage, export, deletion, threat model. |
+| [`docs/i18n-and-theming.md`](docs/i18n-and-theming.md) | Typed translations and theme resolution.       |
+| [`docs/accessibility.md`](docs/accessibility.md)       | Accessibility decisions and checklist.         |
+| [`docs/decisions/`](docs/decisions/)                   | Architecture decision records (ADRs).          |
+| [`CHANGELOG.md`](CHANGELOG.md)                         | Significant changes.                           |
+
+## Known limitations
+
+- No optional app lock or encryption at rest; AsyncStorage is not a secure vault.
+- No cross-device sync or backup by design.
+- E2E tests cover the web build; native UI component tests are still manual.
+- Import is additive: it never overwrites an existing day. A conflict-resolution
+  UI is not implemented.
+
+## License
+
+No license file is included in this repository. Add one before distributing the
+app or its source.
