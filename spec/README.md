@@ -34,6 +34,7 @@ Spec → Plan → Tasks → Code (test-first) → Verify → Commit
 | [001 — Data integrity and reliability](spec-001-data-integrity-and-reliability.md) | Implemented | Storage model, duplicate protection, edit flow, errors, statistics, delete/export, accessibility |
 | [002 — Tooling, docs and SDD](spec-002-tooling-docs-and-sdd.md)                    | Implemented | Oxfmt, Oxlint, Vitest, Husky, pnpm, README, AGENTS.md, docs and specs                            |
 | [003 — Data portability and E2E](spec-003-data-portability-and-e2e.md)             | Implemented | JSON import, configurable week start, Playwright web E2E                                         |
+| [004 — Expo SDK 58 upgrade](spec-004-expo-sdk-58-upgrade.md)                       | Implemented | Expo 58, RN 0.88, React 19.3, TypeScript 6, dependency cleanup                                   |
 
 ## Rules
 

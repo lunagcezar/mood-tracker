@@ -38,9 +38,9 @@ AsyncStorage and are never sent to a server.
 
 | Layer           | Technology                                       |
 | --------------- | ------------------------------------------------ |
-| Runtime         | Expo SDK 54, React Native 0.81, React 19         |
-| Routing         | Expo Router 6 (typed routes)                     |
-| Language        | TypeScript 5.9, `strict: true`                   |
+| Runtime         | Expo SDK 58, React Native 0.88, React 19.3       |
+| Routing         | Expo Router 58 (typed routes)                    |
+| Language        | TypeScript 6.0, `strict: true`                   |
 | Styling         | NativeWind 4 + Tailwind CSS 3                    |
 | UI primitives   | React Native Reusables / `@rn-primitives`        |
 | Server state    | TanStack Query 5                                 |
@@ -107,7 +107,7 @@ More detail: [`docs/data-model.md`](docs/data-model.md).
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.13+
 - pnpm 12+
 - Expo Go, an Android emulator, an iOS simulator (macOS) or a browser
 

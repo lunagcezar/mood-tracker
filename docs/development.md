@@ -2,7 +2,7 @@
 
 ## 1. Prerequisites
 
-- Node.js 20 or newer (tested with Node 26).
+- Node.js 22.13 or newer (tested with Node 26).
 - pnpm 12 (`packageManager` is pinned in `package.json`).
 - Expo Go or a platform simulator for native testing.
 
@@ -108,12 +108,24 @@ separate from `pnpm check` because it needs a browser and a production build.
 
 See [`testing.md`](testing.md) for the regression matrix.
 
-## 6. Adding a dependency
+## 6. Adding or upgrading a dependency
 
 ```bash
 pnpm add <package>
 pnpm add -D <package>
 ```
+
+Expo-managed packages must use the SDK-aligned versions:
+
+```bash
+pnpm exec expo install <package>
+pnpm exec expo install --fix
+npx expo-doctor@latest
+```
+
+Do not force majors that Expo pins (for example Tailwind 4 with NativeWind 4,
+AsyncStorage 3, or React 19.3.1 while SDK 58 expects 19.3.0). Update patch/minor
+versions only when `expo install --check` stays clean.
 
 Commit the updated `pnpm-lock.yaml`. Do not introduce a second lockfile.
 
@@ -182,3 +194,10 @@ Vitest mirrors this in `vitest.config.mts` with an alias to the repository root.
 
 The rule is intentionally disabled. It does not understand those package
 re-exports and produces false positives.
+
+### `pnpm audit` reports two `minimatch` advisories
+
+Both come from `@expo/fingerprint@0.22.0` (build-time fingerprinting) inside Expo
+SDK 58. They are moderate, not runtime user-data paths, and there is no upstream
+fix in this SDK. Do not add a global `minimatch` override: it would force major
+versions onto unrelated packages and can break Expo's fingerprint behavior.

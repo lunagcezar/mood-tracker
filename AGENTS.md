@@ -10,20 +10,20 @@ No backend, account, analytics or network requests carry user content.
 
 ## 2. Tech stack
 
-| Layer           | Technology                                |
-| --------------- | ----------------------------------------- |
-| Runtime         | Expo SDK 54, React Native 0.81, React 19  |
-| Routing         | Expo Router 6                             |
-| Language        | TypeScript 5.9, `strict: true`            |
-| Styling         | NativeWind 4 + Tailwind CSS 3             |
-| UI primitives   | React Native Reusables / `@rn-primitives` |
-| Persisted state | TanStack Query 5                          |
-| Device storage  | AsyncStorage                              |
-| Localization    | expo-localization + typed dictionaries    |
-| Tests           | Vitest 5                                  |
-| Format/lint     | Oxfmt + Oxlint                            |
-| Hooks           | Husky + lint-staged                       |
-| Package manager | pnpm                                      |
+| Layer           | Technology                                 |
+| --------------- | ------------------------------------------ |
+| Runtime         | Expo SDK 58, React Native 0.88, React 19.3 |
+| Routing         | Expo Router 58                             |
+| Language        | TypeScript 6.0, `strict: true`             |
+| Styling         | NativeWind 4 + Tailwind CSS 3              |
+| UI primitives   | React Native Reusables / `@rn-primitives`  |
+| Persisted state | TanStack Query 5                           |
+| Device storage  | AsyncStorage                               |
+| Localization    | expo-localization + typed dictionaries     |
+| Tests           | Vitest 5                                   |
+| Format/lint     | Oxfmt + Oxlint                             |
+| Hooks           | Husky + lint-staged                        |
+| Package manager | pnpm                                       |
 
 ## 3. Commands
 
@@ -182,6 +182,9 @@ Checklist: `docs/accessibility.md`.
   can be bypassed.
 - pnpm is the only package manager. Commit `pnpm-lock.yaml`; never add another
   lockfile.
+- Expo-managed packages follow SDK 58. Use `pnpm exec expo install --fix` and
+  `npx expo-doctor@latest`; do not force majors Expo pins (Tailwind 4, AsyncStorage 3,
+  React 19.3.1, Reanimated 4.8).
 
 ## 14. Documentation maintenance
 

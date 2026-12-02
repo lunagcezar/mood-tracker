@@ -28,6 +28,15 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 
 ### Changed
 
+- Spec: `spec/spec-004-expo-sdk-58-upgrade.md`; upgraded Expo SDK 54 → 58,
+  React Native 0.81 → 0.88, React 19.1 → 19.3 and TypeScript 5.9 → 6.0.
+- Migrated static web rendering to `useServerDocumentContext()` so exported HTML
+  includes the JavaScript bundles and hydrates.
+- Moved splash configuration to the `expo-splash-screen` plugin; removed
+  `newArchEnabled`, `android.edgeToEdgeEnabled` and top-level `splash`.
+- Removed `baseUrl` from `tsconfig.json` and unused `RefAttributes` from presentational
+  components for TypeScript 6 / RN 0.88 strict types.
+- Minimum Node version is now 22.13.
 - Default mood rating is now 5 (neutral) instead of 1.
 - Week averages use an independent window and default to Monday; users can switch
   to Sunday.
@@ -54,3 +63,5 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Replaced the nested `setState` month update with a pure `{ year, month }` updater.
 - Removed the global storage `clear()` and debug helpers that printed entry content.
 - Fixed the numeric settings radio group so week-start values work.
+- Removed deprecated transitive `glob@7`, `inflight` and `rimraf@3` by upgrading
+  the Expo/React Native toolchain.
