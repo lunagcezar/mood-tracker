@@ -138,6 +138,12 @@ Hard rules:
 
 - Read `effectiveColorScheme` and `effectiveLanguage` from `useSettings()`.
 - Do not use React Native's or NativeWind's `useColorScheme` directly in screens.
+- Import `ThemeProvider`, `Theme`, `DefaultTheme` and `DarkTheme` from `expo-router`.
+  Never import them from `@react-navigation/native`: SDK 58 vendors navigation, and a
+  second copy leaves the header light while the rest of the app is dark.
+- The system scheme must be read in an effect after mount, not only in a state
+  initializer: static web HTML has no `matchMedia`, so the first client render must
+  match light HTML and then sync to the real preference.
 - Mood colors come from `getMoodColor(rating, effectiveColorScheme)`.
 - Month names use `getMonthName(year, month, effectiveLanguage)`.
 - Never call `toLocaleString('default')` for UI copy.

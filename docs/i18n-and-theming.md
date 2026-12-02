@@ -50,12 +50,25 @@ effectiveColorScheme = settings.colorScheme === 'system' ? systemColorScheme : s
 ```
 
 - The provider sets NativeWind's color scheme from `effectiveColorScheme`.
-- Navigation uses `NAV_THEME[effectiveColorScheme]`.
+- Navigation uses `NAV_THEME[effectiveColorScheme]` with `ThemeProvider` imported
+  from **`expo-router`**, not `@react-navigation/native`.
 - Screens and mood colors read `effectiveColorScheme` from context.
 - Do not use `useColorScheme` from React Native or NativeWind directly in screens.
 
-This prevents the previous drift where the editor used the system scheme while
-the rest of the app used the manual choice.
+### Why the two rules above matter
+
+SDK 58 vendors its own React Navigation copy. Importing `ThemeProvider` from the
+standalone `@react-navigation/native` package creates a second theme context: the
+NativeWind CSS variables turn dark, but the header keeps the default light theme,
+so white `text-foreground` icons disappear on a white header.
+
+Static rendering also has no `matchMedia`. The provider therefore starts with the
+light scheme (matching the exported HTML) and syncs to the real system preference
+in an effect after mount, staying subscribed to `Appearance` changes.
+
+This prevents drift between the editor, navigation, mood colors and manual choice.
+The Playwright theme suite asserts header background, root background and icon
+color for system-dark, manual-light and manual-dark.
 
 ## 5. Week start
 

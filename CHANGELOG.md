@@ -63,6 +63,9 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Replaced the nested `setState` month update with a pure `{ year, month }` updater.
 - Removed the global storage `clear()` and debug helpers that printed entry content.
 - Fixed the numeric settings radio group so week-start values work.
+- Fixed web dark mode mixing a light navigation shell with dark cards and invisible
+  header icons: navigation now uses Expo Router's theme provider, and the system
+  color scheme syncs after hydration. Added Playwright theme regression tests.
 - Removed deprecated transitive `glob@7`, `inflight` and `rimraf@3` by upgrading
   the Expo/React Native toolchain.
 - Added a scoped `@expo/fingerprint>minimatch` override to 11.0.10; `pnpm audit` now

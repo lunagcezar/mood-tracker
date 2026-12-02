@@ -30,10 +30,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [hasLoadError, setHasLoadError] = useState(false);
   const settingsRef = useRef(settings);
-  const [systemColorScheme, setSystemColorScheme] = useState<'light' | 'dark'>(() => {
-    return Appearance.getColorScheme() ?? 'light';
-  });
-  const isManualChangeRef = useRef(false);
+  // Static rendering has no `matchMedia`, so the first client render must start
+  // light to match the HTML. The effect below then reads the real preference and
+  // stays subscribed. Reading `Appearance` only in the state initializer left web
+  // pages stuck on a light header while NativeWind applied the dark class.
+  const [systemColorScheme, setSystemColorScheme] = useState<'light' | 'dark'>('light');
 
   const applySettings = useCallback((next: Settings) => {
     settingsRef.current = next;
@@ -65,11 +66,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [applySettings]);
 
   useEffect(() => {
+    const syncSystemColorScheme = () => {
+      setSystemColorScheme(Appearance.getColorScheme() ?? 'light');
+    };
+
+    syncSystemColorScheme();
     const subscription = Appearance.addChangeListener(({ colorScheme }) => {
-      if (!isManualChangeRef.current && settingsRef.current.colorScheme === 'system') {
-        setSystemColorScheme(colorScheme ?? 'light');
-      }
+      setSystemColorScheme(colorScheme ?? 'light');
     });
+
     return () => subscription.remove();
   }, []);
 
@@ -82,13 +87,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.language]);
 
   useEffect(() => {
-    isManualChangeRef.current = true;
     setColorScheme(effectiveColorScheme);
-
-    const timer = setTimeout(() => {
-      isManualChangeRef.current = false;
-    }, 100);
-    return () => clearTimeout(timer);
   }, [effectiveColorScheme, setColorScheme]);
 
   const updateColorScheme = useCallback(
