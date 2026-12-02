@@ -37,6 +37,12 @@ export const ptBR = {
     loadError: 'Não foi possível carregar a entrada.',
   },
 
+  calendar: {
+    noEntry: 'Nenhuma entrada para este dia',
+    addEntryDescription: 'Registre como este dia foi.',
+    addEntry: 'Adicionar entrada',
+  },
+
   details: {
     moodDetails: 'Detalhes do humor',
     rating: 'Avaliação:',

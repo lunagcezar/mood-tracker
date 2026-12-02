@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { ScreenContainer } from '@/components/ui/core/screen-container';
 import { Text } from '@/components/ui/core/text';
 import { Calendar } from '@/components/ui/shared/calendar';
 import { MoodDetailsCard } from '@/components/ui/shared/mood-details-card';
+import { MoodEmptyDayCard } from '@/components/ui/shared/mood-empty-day-card';
 import { getMoodColor } from '@/constants/mood';
 import { useSettings } from '@/contexts/settings';
 import { useCalendarIndex } from '@/hooks/use-calendar-index';
@@ -15,6 +16,7 @@ import type { DateString } from '@/types/date';
 import type { MoodCalendarItem } from '@/types/mood';
 
 export default function CalendarIndex() {
+  const router = useRouter();
   const { t } = useTranslation();
   const { effectiveColorScheme } = useSettings();
 
@@ -30,6 +32,7 @@ export default function CalendarIndex() {
     selectedDateString,
     selectDate,
     selectedMood,
+    today,
     isLoading,
     isError,
     refetch,
@@ -96,9 +99,20 @@ export default function CalendarIndex() {
         showRating
       />
       <View className="gap-4">
-        {selectedMood && selectedDateString && (
+        {selectedMood && selectedDateString ? (
           <MoodDetailsCard selectedMood={selectedMood} selectedDateString={selectedDateString} />
-        )}
+        ) : selectedDateString ? (
+          <MoodEmptyDayCard
+            selectedDateString={selectedDateString}
+            canAdd={selectedDateString <= today}
+            onAdd={() =>
+              router.push({
+                pathname: '/create',
+                params: { date: selectedDateString },
+              })
+            }
+          />
+        ) : null}
       </View>
     </ScreenContainer>
   );

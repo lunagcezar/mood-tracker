@@ -40,7 +40,7 @@ app/
   settings/index.tsx       Theme, language, export, privacy notice
   +not-found.tsx           Localized fallback
 components/ui/core/        Generic UI primitives
-components/ui/shared/      Mood editor, calendar, details card
+components/ui/shared/      Mood editor, calendar, details card, empty-day card
 components/ui/features/    Settings rows and radio group
 contexts/settings.tsx      Settings hydration and effective theme/language
 hooks/                     Feature state and TanStack Query wrappers

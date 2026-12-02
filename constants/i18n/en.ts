@@ -35,6 +35,12 @@ export const en = {
     loadError: 'The entry could not be loaded.',
   },
 
+  calendar: {
+    noEntry: 'No entry for this day',
+    addEntryDescription: 'Record how this day felt.',
+    addEntry: 'Add entry',
+  },
+
   details: {
     moodDetails: 'Mood details',
     rating: 'Rating:',

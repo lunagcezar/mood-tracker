@@ -17,6 +17,8 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Spec: `spec/spec-003-data-portability-and-e2e.md`; additive JSON import with
   per-row validation and localized result counts.
 - Configurable week start (Monday or Sunday) in Settings.
+- Empty-day calendar shortcut: selecting a day without an entry opens a prefilled
+  create route for that date, with a disabled state for future days.
 - Typed translation keys derived from the English dictionary.
 - Accessible labels, roles and states for the FAB, slider, textarea, calendar and
   header links.
@@ -63,6 +65,8 @@ spec → plan → tests (red) → code (green) → changelog → docs.
 - Replaced the nested `setState` month update with a pure `{ year, month }` updater.
 - Removed the global storage `clear()` and debug helpers that printed entry content.
 - Fixed the numeric settings radio group so week-start values work.
+- Fixed inconsistent lateral padding on the home screen by moving padding off
+  `SafeAreaView` into the shared screen content wrapper; added a Playwright guard.
 - Fixed web dark mode mixing a light navigation shell with dark cards and invisible
   header icons: navigation now uses Expo Router's theme provider, and the system
   color scheme syncs after hydration. Added Playwright theme regression tests.

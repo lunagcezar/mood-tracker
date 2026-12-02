@@ -20,9 +20,10 @@ import type { DateString } from '@/types/date';
 type MoodEditorProps = {
   mode?: 'create' | 'edit';
   entryId?: string;
+  initialDate?: DateString;
 };
 
-export default function MoodEditor({ mode = 'create', entryId }: MoodEditorProps) {
+export default function MoodEditor({ mode = 'create', entryId, initialDate }: MoodEditorProps) {
   const {
     dayRating,
     setDayRating,
@@ -39,7 +40,7 @@ export default function MoodEditor({ mode = 'create', entryId }: MoodEditorProps
     hasLoadError,
     refetchEntry,
     errorMessageKey,
-  } = useMoodEditor({ mode, entryId });
+  } = useMoodEditor({ mode, entryId, initialDate });
 
   const [showDatePicker, setShowDatePicker] = React.useState(false);
   const { moodByDate, calendarDays, changeMonth, monthName, currentYear, goToDate } =

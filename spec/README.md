@@ -36,6 +36,7 @@ Spec → Plan → Tasks → Code (test-first) → Verify → Commit
 | [003 — Data portability and E2E](spec-003-data-portability-and-e2e.md)             | Implemented | JSON import, configurable week start, Playwright web E2E                                         |
 | [004 - Expo SDK 58 upgrade](spec-004-expo-sdk-58-upgrade.md)                       | Implemented | Expo 58, RN 0.88, React 19.3, TypeScript 6, dependency cleanup                                   |
 | [005 - Web theme consistency](spec-005-web-theme-consistency.md)                   | Implemented | Navigation theme provider, hydration sync, theme E2E                                             |
+| [006 - Layout and empty day](spec-006-layout-and-empty-day.md)                     | Implemented | Shared screen padding, empty-day CTA, create date prefill                                        |
 
 ## Rules
 

@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/utils';
@@ -10,6 +10,13 @@ type ScreenContainerProps = PropsWithChildren<{
   scrollable?: boolean;
 }>;
 
+/**
+ * Shared page shell.
+ *
+ * Padding lives on an inner content wrapper, never on `SafeAreaView`: the safe
+ * area component writes inline padding on web and would override `p-*` classes.
+ * That made the home cards touch the screen edges while other routes had padding.
+ */
 export function ScreenContainer({
   children,
   className,
@@ -32,8 +39,10 @@ export function ScreenContainer({
   }
 
   return (
-    <SafeAreaView className={cn('flex flex-1 gap-4 p-4 web:my-4', className)}>
-      {children}
+    <SafeAreaView className="flex-1">
+      <View className={cn('flex-1 gap-4 p-4 web:my-4', className, contentContainerClassName)}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }

@@ -7,14 +7,16 @@ import { useMoodForm } from '@/hooks/use-mood-form';
 import { useMoodValidation } from '@/hooks/use-mood-validation';
 import { useSubmission } from '@/hooks/use-submission';
 import { DuplicateMoodEntryError } from '@/lib/mood-repository';
+import type { DateString } from '@/types/date';
 import type { MoodEntry } from '@/types/mood';
 
 type UseMoodEditorParams = {
   mode?: 'create' | 'edit';
   entryId?: string;
+  initialDate?: DateString;
 };
 
-export function useMoodEditor({ mode = 'create', entryId }: UseMoodEditorParams = {}) {
+export function useMoodEditor({ mode = 'create', entryId, initialDate }: UseMoodEditorParams = {}) {
   const isEditMode = mode === 'edit';
   const [validationError, setValidationError] = useState<TranslationKey | null>(null);
   const loadedEntryIdRef = useRef<string | null>(null);
@@ -26,7 +28,7 @@ export function useMoodEditor({ mode = 'create', entryId }: UseMoodEditorParams 
     setDayDetails,
     selectedDateString,
     setSelectedDateString,
-  } = useMoodForm();
+  } = useMoodForm(initialDate);
 
   const {
     entry,

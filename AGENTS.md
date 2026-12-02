@@ -136,6 +136,11 @@ Hard rules:
 
 ## 9. UI, theme and language
 
+- Page padding belongs to `ScreenContainer`'s inner wrapper, never to
+  `SafeAreaView` (it writes inline padding on web and overrides `p-*` classes).
+- Compose screens from core primitives (`ScreenContainer`, `Card`, `Button`, `Text`,
+  `Icon`) and shared feature cards (`MoodDetailsCard`, `MoodEmptyDayCard`). Do not
+  reimplement card padding or CTA markup inline.
 - Read `effectiveColorScheme` and `effectiveLanguage` from `useSettings()`.
 - Do not use React Native's or NativeWind's `useColorScheme` directly in screens.
 - Import `ThemeProvider`, `Theme`, `DefaultTheme` and `DarkTheme` from `expo-router`.
