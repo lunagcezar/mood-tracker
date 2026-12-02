@@ -1,8 +1,9 @@
+import CommunitySlider from '@react-native-community/slider';
+import { cva, type VariantProps } from 'class-variance-authority';
 import React from 'react';
 import { View, Text, useColorScheme } from 'react-native';
-import CommunitySlider from '@react-native-community/slider';
+
 import { cn } from '../../../lib/utils';
-import { cva, type VariantProps } from 'class-variance-authority';
 
 const sliderVariants = cva(cn('w-full'), {
   variants: {
@@ -32,6 +33,8 @@ export type SliderProps = React.ComponentProps<typeof CommunitySlider> &
     className?: string;
     hasValue?: boolean;
     activeStepColor?: string;
+    /** App-level scheme; falls back to the system scheme when omitted. */
+    colorScheme?: 'light' | 'dark';
   };
 
 export function Slider({
@@ -40,11 +43,13 @@ export function Slider({
   className,
   hasValue = false,
   activeStepColor,
+  colorScheme: colorSchemeProp,
   variant,
   size,
   ...props
 }: SliderProps) {
-  const colorScheme = useColorScheme();
+  const systemColorScheme = useColorScheme();
+  const colorScheme = colorSchemeProp ?? systemColorScheme;
   const isDark = colorScheme === 'dark';
 
   const min = typeof props.minimumValue === 'number' ? props.minimumValue : 0;
@@ -69,7 +74,8 @@ export function Slider({
         {step && steps > 1 && (
           <View
             className="absolute inset-x-0 top-1/2 z-50 mx-[0.95rem] -translate-y-1/2 flex-row items-center justify-between rounded-full"
-            pointerEvents="none">
+            pointerEvents="none"
+          >
             {Array.from({ length: steps }).map((_, i) => (
               <View
                 key={i}

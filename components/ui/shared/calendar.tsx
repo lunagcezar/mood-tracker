@@ -1,18 +1,21 @@
+import { ChevronLeftCircleIcon, ChevronRightCircleIcon } from 'lucide-react-native';
 import * as React from 'react';
-import { View, TouchableOpacity, FlatList } from 'react-native';
+import { FlatList, TouchableOpacity, View } from 'react-native';
+
+import { CalendarDayItem } from '@/components/ui/core/calendar-day';
 import { Icon } from '@/components/ui/core/icon';
 import { Text } from '@/components/ui/core/text';
-import { ChevronLeftCircleIcon, ChevronRightCircleIcon } from 'lucide-react-native';
 import { WEEKDAYS } from '@/constants/date';
-import { CalendarDay, DateString } from '@/types/date';
-import { CalendarDayItem } from '@/components/ui/core/calendar-day';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDateString } from '@/lib/date';
+import type { CalendarDay, DateString } from '@/types/date';
+import type { MoodCalendarItem } from '@/types/mood';
 
 type CalendarProps = {
   calendarDays: CalendarDay[];
   monthName: string;
   currentYear: number;
-  moodByDate: Record<string, any>;
+  moodByDate: Partial<Record<DateString, MoodCalendarItem>>;
   selectedDateString?: DateString | null;
   onDateSelect?: (dateString: DateString) => void;
   onMonthChange: (delta: number) => void;
@@ -33,13 +36,19 @@ export function Calendar({
   disableFutureDates = false,
   disableDatesWithEntry = false,
 }: CalendarProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const renderDay = React.useCallback(
     ({ item }: { item: CalendarDay }) => {
       const mood = item.dateString ? moodByDate[item.dateString] : undefined;
-      const hasEntry = !!mood;
+      const hasEntry = Boolean(mood);
       const isSelected = item.dateString === selectedDateString;
+
+      const accessibilityLabel = item.dateString
+        ? `${formatDateString(item.dateString, { dateStyle: 'full' }, language)}${
+            mood ? `, ${mood.dayRating}/10` : ''
+          }`
+        : t('accessibility.calendarDay');
 
       return (
         <CalendarDayItem
@@ -50,12 +59,22 @@ export function Calendar({
           showRating={showRating}
           rating={mood?.dayRating}
           moodColor={showRating && mood ? mood.renderProps?.backgroundColor : undefined}
+          accessibilityLabel={accessibilityLabel}
           disableFutureDates={disableFutureDates}
           disableDatesWithEntry={disableDatesWithEntry}
         />
       );
     },
-    [moodByDate, selectedDateString, onDateSelect, showRating, disableFutureDates]
+    [
+      moodByDate,
+      selectedDateString,
+      onDateSelect,
+      showRating,
+      disableFutureDates,
+      disableDatesWithEntry,
+      language,
+      t,
+    ],
   );
 
   let daysToRender = calendarDays;
@@ -69,21 +88,29 @@ export function Calendar({
 
   return (
     <View className="w-full items-center">
-      {/* Month Navigation */}
       <View className="w-full flex-row items-center justify-between gap-6">
-        <TouchableOpacity onPress={() => onMonthChange(-1)} className="p-2">
+        <TouchableOpacity
+          onPress={() => onMonthChange(-1)}
+          className="p-2"
+          accessibilityRole="button"
+          accessibilityLabel={t('accessibility.previousMonth')}
+        >
           <Icon as={ChevronLeftCircleIcon} className="size-8" />
         </TouchableOpacity>
         <View className="flex-row gap-2">
           <Text className="text-xl font-bold">{monthName}</Text>
           <Text className="text-xl font-bold">{currentYear}</Text>
         </View>
-        <TouchableOpacity onPress={() => onMonthChange(1)} className="p-2">
+        <TouchableOpacity
+          onPress={() => onMonthChange(1)}
+          className="p-2"
+          accessibilityRole="button"
+          accessibilityLabel={t('accessibility.nextMonth')}
+        >
           <Icon as={ChevronRightCircleIcon} className="size-8" />
         </TouchableOpacity>
       </View>
 
-      {/* Weekday Headers */}
       <View className="my-6 w-full flex-row">
         {WEEKDAYS.map((d) => (
           <View key={d} className="w-1/7">
@@ -94,7 +121,6 @@ export function Calendar({
         ))}
       </View>
 
-      {/* Calendar Grid */}
       <FlatList
         data={daysToRender}
         numColumns={7}

@@ -1,18 +1,19 @@
 import { Link, Stack } from 'expo-router';
-import { View } from 'react-native';
+
+import { ScreenContainer } from '@/components/ui/core/screen-container';
 import { Text } from '@/components/ui/core/text';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function NotFoundScreen() {
-  return (
-    <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View>
-        <Text>This screen doesn't exist.</Text>
+  const { t } = useTranslation();
 
-        <Link href="/">
-          <Text>Go to home screen!</Text>
-        </Link>
-      </View>
-    </>
+  return (
+    <ScreenContainer>
+      <Stack.Screen options={{ title: t('notFound.title') }} />
+      <Text variant="h3">{t('notFound.description')}</Text>
+      <Link href="/">
+        <Text className="text-primary underline">{t('notFound.goHome')}</Text>
+      </Link>
+    </ScreenContainer>
   );
 }

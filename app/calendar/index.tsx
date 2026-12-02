@@ -1,17 +1,24 @@
-import { ScreenContainer } from '@/components/ui/core/screen-container';
-import { getMoodColor } from '@/constants/mood';
 import { Stack } from 'expo-router';
 import * as React from 'react';
-import { ScrollView } from 'react-native';
-import { useCalendarIndex } from '@/hooks/use-calendar-index';
+import { ActivityIndicator, View } from 'react-native';
+
+import { Button } from '@/components/ui/core/button';
+import { ScreenContainer } from '@/components/ui/core/screen-container';
+import { Text } from '@/components/ui/core/text';
 import { Calendar } from '@/components/ui/shared/calendar';
 import { MoodDetailsCard } from '@/components/ui/shared/mood-details-card';
+import { getMoodColor } from '@/constants/mood';
+import { useSettings } from '@/contexts/settings';
+import { useCalendarIndex } from '@/hooks/use-calendar-index';
 import { useTranslation } from '@/hooks/use-translation';
+import type { DateString } from '@/types/date';
+import type { MoodCalendarItem } from '@/types/mood';
 
-export default function StatsIndex() {
+export default function CalendarIndex() {
   const { t } = useTranslation();
+  const { effectiveColorScheme } = useSettings();
 
-  const SCREEN_OPTIONS = {
+  const screenOptions = {
     title: t('screens.calendar'),
   };
   const {
@@ -23,25 +30,60 @@ export default function StatsIndex() {
     selectedDateString,
     selectDate,
     selectedMood,
+    isLoading,
+    isError,
+    refetch,
   } = useCalendarIndex();
 
   const enhancedMoodByDate = React.useMemo(() => {
-    const enhanced: Record<string, any> = {};
-    Object.entries(moodByDate).forEach(([date, mood]) => {
-      enhanced[date] = {
-        ...mood,
-        renderProps: {
-          showRating: true,
-          backgroundColor: getMoodColor(mood.dayRating),
-        },
-      };
-    });
-    return enhanced;
-  }, [moodByDate]);
+    return Object.entries(moodByDate).reduce<Partial<Record<DateString, MoodCalendarItem>>>(
+      (acc, [date, mood]) => {
+        if (!mood) return acc;
+        acc[date as DateString] = {
+          dayRating: mood.dayRating,
+          dayDetails: mood.dayDetails,
+          renderProps: {
+            showRating: true,
+            backgroundColor: getMoodColor(mood.dayRating, effectiveColorScheme),
+          },
+        };
+        return acc;
+      },
+      {},
+    );
+  }, [moodByDate, effectiveColorScheme]);
+
+  if (isLoading) {
+    return (
+      <ScreenContainer>
+        <Stack.Screen options={screenOptions} />
+        <View className="flex-1 items-center justify-center gap-4">
+          <ActivityIndicator />
+          <Text variant="muted">{t('statistics.loading')}</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ScreenContainer>
+        <Stack.Screen options={screenOptions} />
+        <View className="flex-1 items-center justify-center gap-4">
+          <Text variant="h3" className="text-center">
+            {t('errors.loadFailed')}
+          </Text>
+          <Button onPress={() => void refetch()}>
+            <Text>{t('actions.retry')}</Text>
+          </Button>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
-    <ScreenContainer className="gap-8">
-      <Stack.Screen options={SCREEN_OPTIONS} />
+    <ScreenContainer scrollable contentContainerClassName="gap-8">
+      <Stack.Screen options={screenOptions} />
 
       <Calendar
         calendarDays={calendarDays}
@@ -53,11 +95,11 @@ export default function StatsIndex() {
         onMonthChange={changeMonth}
         showRating
       />
-      <ScrollView className="gap-4">
+      <View className="gap-4">
         {selectedMood && selectedDateString && (
           <MoodDetailsCard selectedMood={selectedMood} selectedDateString={selectedDateString} />
         )}
-      </ScrollView>
+      </View>
     </ScreenContainer>
   );
 }
